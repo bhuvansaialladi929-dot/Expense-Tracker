@@ -1,0 +1,92 @@
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
+
+public class ExpenseTracker {
+    static class Transaction {
+        LocalDate date;
+        String type;
+        String category;
+        double amount;
+        public Transaction(LocalDate d, String t, String c, double a) {
+            date = d;
+            type = t;
+            category = c;
+            amount = a;
+        }
+    }
+
+    private List<Transaction> transactions = new ArrayList<>();
+
+    public void addTransaction(String type, String category, double amount) {
+        Transaction t = new Transaction(LocalDate.now(), type, category, amount);
+        transactions.add(t);
+    }
+
+    public void printMonthlyReport(int year, int month) {
+        double totalIncome = 0;
+        double totalExpense = 0;
+        Map<String, Double> expenseByCat = new HashMap<>();
+
+        for (Transaction t : transactions) {
+            if (t.date.getYear() == year && t.date.getMonthValue() == month) {
+                if (t.type.equalsIgnoreCase("Income")) {
+                    totalIncome += t.amount;
+                } else if (t.type.equalsIgnoreCase("Expense")) {
+                    totalExpense += t.amount;
+                    expenseByCat.merge(t.category, t.amount, Double::sum);
+                }
+            }
+        }
+
+        double savings = totalIncome - totalExpense;
+
+        System.out.println("Report for " + year + "-" + (month < 10 ? "0"+month : month));
+        System.out.println("Total Income: " + totalIncome);
+        System.out.println("Total Expense: " + totalExpense);
+        System.out.println("Savings: " + savings);
+        System.out.println("Expense by Category:");
+        for (Map.Entry<String, Double> e : expenseByCat.entrySet()) {
+            System.out.println("  " + e.getKey() + " : " + e.getValue());
+        }
+    }
+
+    public static void main(String[] args) {
+        ExpenseTracker et = new ExpenseTracker();
+        Scanner sc = new Scanner(System.in);
+        DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyy-MM");
+
+        while (true) {
+            System.out.println("1. Add Income");
+            System.out.println("2. Add Expense");
+            System.out.println("3. Show Monthly Report");
+            System.out.println("4. Exit");
+            System.out.print("Choose: ");
+            int ch = Integer.parseInt(sc.nextLine());
+            if (ch == 1) {
+                System.out.print("Enter amount: ");
+                double amt = Double.parseDouble(sc.nextLine());
+                System.out.print("Enter category: ");
+                String cat = sc.nextLine();
+                et.addTransaction("Income", cat, amt);
+            } else if (ch == 2) {
+                System.out.print("Enter amount: ");
+                double amt = Double.parseDouble(sc.nextLine());
+                System.out.print("Enter category: ");
+                String cat = sc.nextLine();
+                et.addTransaction("Expense", cat, amt);
+            } else if (ch == 3) {
+                System.out.print("Enter year-month (YYYY-MM): ");
+                String ym = sc.nextLine();
+                LocalDate dt = LocalDate.parse(ym + "-01", DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+                et.printMonthlyReport(dt.getYear(), dt.getMonthValue());
+            } else if (ch == 4) {
+                break;
+            } else {
+                System.out.println("Invalid choice");
+            }
+            System.out.println();
+        }
+        sc.close();
+    }
+}
